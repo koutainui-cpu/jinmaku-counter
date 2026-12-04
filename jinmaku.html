@@ -865,5 +865,29 @@ render();
     setTimeout(tick, 1000 - d.getMilliseconds() + 5); };
   tick(); })();
 </script>
+<script>
+/* 4桁以上の数字が枠からはみ出さないよう、文字の大きさを自動で縮める */
+(function(){
+  const cv = document.createElement("canvas").getContext("2d");
+  function fit(el){
+    if (!el) return;
+    el.style.fontSize = ""; el.style.height = "";
+    const cs = getComputedStyle(el), base = parseFloat(cs.fontSize), h = el.getBoundingClientRect().height;
+    const txt = String(el.value || el.placeholder || "0");
+    cv.font = cs.fontStyle + " " + cs.fontWeight + " " + base + "px " + cs.fontFamily;
+    const ls = parseFloat(cs.letterSpacing) || 0;
+    const w = cv.measureText(txt).width + ls * txt.length;
+    const avail = el.clientWidth * 0.9;
+    if (w > avail && w > 0) { el.style.height = h + "px"; el.style.fontSize = Math.floor(base * avail / w) + "px"; }
+  }
+  function fitAll(){ fit(document.getElementById("hit")); fit(document.getElementById("rest")); }
+  if (typeof render === "function") { const r0 = render; render = function(){ const out = r0.apply(this, arguments); fitAll(); return out; }; }
+  ["hit","rest"].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener("input", () => fit(el)); el.addEventListener("blur", () => setTimeout(fitAll, 0)); } });
+  let t = 0; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(fitAll, 200); });
+  addEventListener("orientationchange", () => setTimeout(fitAll, 300));
+  if (document.fonts) { document.fonts.ready.then(fitAll); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", fitAll); }
+  fitAll(); setTimeout(fitAll, 600);
+})();
+</script>
 </body>
 </html>
