@@ -397,6 +397,7 @@ let state = { hit:0, rest:0, history:[] };
 try { const s = localStorage.getItem(KEY); if (s) state = Object.assign(state, JSON.parse(s)); } catch(e) {}
 const $ = id => document.getElementById(id);
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+window.__cnt = { get state(){ return state; }, set state(v){ state = v; }, save: () => save(), render: (...a) => render(...a), relayout: () => { try { layout(); } catch (e) {} } };
 function bump(el){ el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
 function render(changed){
   if (document.activeElement !== $("hit")) $("hit").value = state.hit;
@@ -407,6 +408,7 @@ function render(changed){
   $("sub").textContent = !state.rest ? "数字をタップして入力"
     : state.hit ? "約" + (state.rest / state.hit).toFixed(1) + "口に1つ" : "当たりは残っていません";
   if (changed) changed.forEach(id => bump($(id)));
+  (window.__afterRender || []).forEach(f => { try { f(); } catch (e) {} });
 }
 let curLv = -1;
 const LV_NAME = ["", "チャンス", "激アツ", "超激アツ"];
@@ -881,7 +883,7 @@ render();
     if (w > avail && w > 0) { el.style.height = h + "px"; el.style.fontSize = Math.floor(base * avail / w) + "px"; }
   }
   function fitAll(){ fit(document.getElementById("hit")); fit(document.getElementById("rest")); }
-  if (typeof render === "function") { const r0 = render; render = function(){ const out = r0.apply(this, arguments); fitAll(); return out; }; }
+  (window.__afterRender = window.__afterRender || []).push(fitAll);
   ["hit","rest"].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener("input", () => fit(el)); el.addEventListener("blur", () => setTimeout(fitAll, 0)); } });
   let t = 0; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(fitAll, 200); });
   addEventListener("orientationchange", () => setTimeout(fitAll, 300));
