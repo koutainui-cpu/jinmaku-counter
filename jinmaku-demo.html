@@ -67,28 +67,33 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 /* ===== 右：確率・ボタン ===== */
 .side{display:grid;grid-template-rows:minmax(0,1.2fr) minmax(0,1fr) auto;gap:var(--pad);min-height:0}
 .pct{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--r);padding:clamp(4px,1.4vh,12px) 10px;min-height:0}
-.core{position:absolute;inset:0;border-radius:inherit;z-index:-1;background:linear-gradient(165deg,#1a1238d0,#0a0716e6);border:1px solid var(--line)}
-.aura{position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none}
-.aura::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:var(--ring);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.aura::after{content:"";position:absolute;inset:-22px;border-radius:inherit;z-index:-1;background:var(--halo);filter:blur(18px);animation:pulse var(--sp) ease-in-out infinite}
-@keyframes pulse{0%,100%{transform:scale(.97);opacity:.55}50%{transform:scale(1.04);opacity:1}}
+.core{position:absolute;inset:0;border-radius:inherit;z-index:-1;background:linear-gradient(165deg,var(--tintA),var(--tintB));transition:background .6s}
+.aura{position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;box-shadow:0 0 var(--g1) var(--glowA),0 0 var(--g2) var(--glowB);animation:breathe var(--sp) ease-in-out infinite;transition:box-shadow .6s}
+.aura::before{content:"";position:absolute;inset:calc(var(--bw) * -1);border-radius:inherit;padding:var(--bw);background:var(--ring);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.aura::after{content:"";position:absolute;inset:calc(var(--g1) * -1.2);border-radius:inherit;z-index:-1;background:var(--halo);filter:blur(22px);animation:pulse var(--sp) ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(.96);opacity:.55}50%{transform:scale(1.05);opacity:1}}
+@keyframes breathe{0%,100%{filter:brightness(.85)}50%{filter:brightness(1.3)}}
 @property --ang{syntax:"<angle>";inherits:true;initial-value:0deg}
 @keyframes spin{to{--ang:360deg}}
 @keyframes hue{to{filter:hue-rotate(360deg)}}
-.pct[data-lv="0"]{--ring:linear-gradient(160deg,#b9a2ff99,#7b5cff22);--halo:radial-gradient(closest-side,#7b5cff40,transparent);--sp:4s}
-.pct[data-lv="1"]{--ring:linear-gradient(160deg,#ffb0bb,#ff2d4d);--halo:radial-gradient(closest-side,#ff2d4dd9,#ff2d4d33 70%,transparent);--sp:1.4s}
-.pct[data-lv="2"]{--ring:linear-gradient(160deg,#fff4b8,#ffb000);--halo:radial-gradient(closest-side,#ffc83dee,#ffb00044 70%,transparent);--sp:1s}
-.pct[data-lv="3"]{--ring:conic-gradient(from var(--ang),#ff4040,#ff9a1f,#ffe83a,#4dff6a,#2fd9ff,#4d6bff,#c04dff,#ff4dc4,#ff4040);--halo:conic-gradient(from var(--ang),#ff4040,#ffe83a,#4dff6a,#2fd9ff,#c04dff,#ff4040);--sp:.8s;animation:spin 2.4s linear infinite}
-.pct[data-lv="1"] .aura{box-shadow:0 0 18px #ff2d4d,0 0 44px #ff2d4d99}
-.pct[data-lv="2"] .aura{box-shadow:0 0 20px #ffb000,0 0 50px #ffc83d99}
-.pct[data-lv="3"] .aura{box-shadow:0 0 22px #ff4dc4,0 0 54px #4fd8ff99;animation:hue 2.4s linear infinite}
+/* 通常：青紫 */
+.pct[data-lv="0"]{--bw:2px;--ring:linear-gradient(160deg,#c9bcff,#6f5bff 60%,#3d2fb8);--halo:radial-gradient(closest-side,#6a5cff66,transparent);--glowA:#6f5bffaa;--glowB:#4a3bd955;--g1:14px;--g2:34px;--tintA:#1d1640e0;--tintB:#0b0820ee;--sp:4s;--acc:#c9bcff}
+/* 30%〜 チャンス：赤 */
+.pct[data-lv="1"]{--bw:4px;--ring:linear-gradient(160deg,#ffd0d6,#ff2d4d 45%,#b0001c);--halo:radial-gradient(closest-side,#ff1f45,#ff1f4555 65%,transparent);--glowA:#ff2d4d;--glowB:#ff2d4daa;--g1:26px;--g2:70px;--tintA:#4a0a18e6;--tintB:#1a0309f0;--sp:1.3s;--acc:#ff9aa8}
+/* 40%〜 激アツ：金 */
+.pct[data-lv="2"]{--bw:5px;--ring:linear-gradient(160deg,#fffbe0,#ffcc33 40%,#e08a00 75%,#fff0a8);--halo:radial-gradient(closest-side,#ffc21a,#ffb00066 65%,transparent);--glowA:#ffb800;--glowB:#ffcf40bb;--g1:30px;--g2:84px;--tintA:#4a3104e6;--tintB:#1c1202f0;--sp:.95s;--acc:#ffe27a}
+/* 50%〜 超激アツ：虹 */
+.pct[data-lv="3"]{--bw:6px;--ring:conic-gradient(from var(--ang),#ff3b3b,#ff9a1f,#ffe83a,#3dff6a,#2fd9ff,#4d6bff,#c04dff,#ff4dc4,#ff3b3b);--halo:conic-gradient(from var(--ang),#ff3b3b,#ffe83a,#3dff6a,#2fd9ff,#c04dff,#ff3b3b);--glowA:#ff4dc4;--glowB:#2fd9ffbb;--g1:34px;--g2:96px;--tintA:#2a0f3ee6;--tintB:#0c0a26f0;--sp:.7s;--acc:#fff;animation:spin 2.2s linear infinite}
+.pct[data-lv="3"] .aura{animation:breathe .7s ease-in-out infinite,hue 2.2s linear infinite}
+.pct[data-lv="3"] .core{background:linear-gradient(165deg,#2a0f3ee6,#0c0a26f0),conic-gradient(from var(--ang),#ff3b3b33,#ffe83a33,#3dff6a33,#2fd9ff33,#c04dff33,#ff3b3b33);background-blend-mode:screen}
 .pct.up .aura{animation:flash .9s ease-out}
 @keyframes flash{0%{filter:brightness(3)}100%{filter:brightness(1)}}
+.pct .cap{color:var(--acc)!important}
 .pct .cap{font-family:var(--jp);font-size:clamp(10px,3vh,16px);letter-spacing:.4em;color:var(--mute);margin-right:-.4em}
 .pct .val{font-family:var(--num);font-size:clamp(44px,min(21vh,10.5vw),190px);line-height:.9;color:#fff;letter-spacing:.01em;text-shadow:0 0 16px #9b7bffcc,0 0 40px #7b5cff77;white-space:nowrap;margin-top:.04em}
 .pct .val small{font-size:.48em;margin-left:.04em;color:var(--lilac)}
 .pct .sub{font-family:var(--ui);font-weight:700;font-size:clamp(10px,3vh,16px);color:var(--mute);letter-spacing:.08em}
-.pct .lv{font-family:var(--jp);font-size:clamp(11px,3.6vh,20px);letter-spacing:.3em;min-height:1.2em;margin-right:-.3em;margin-top:.15em}
+.pct .lv{font-family:var(--jp);font-size:clamp(13px,4.6vh,26px);letter-spacing:.3em;min-height:1.2em;margin-right:-.3em;margin-top:.15em}
 .pct[data-lv="1"] .val{color:#ffe7eb;text-shadow:0 0 14px #ff2d4d,0 0 36px #ff2d4d99}
 .pct[data-lv="2"] .val{color:#fff4d0;text-shadow:0 0 14px #ffb000,0 0 36px #ffc83d99}
 .pct[data-lv="3"] .val{color:#fff;text-shadow:0 0 14px #fff,0 0 36px #ff4dc499}
